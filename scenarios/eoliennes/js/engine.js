@@ -1,3 +1,4 @@
+import {debate,plain,showPrompt} from "../../debate.js";
 import { API_BASE } from "../assets/config.js";
 
 // --- ÉTAT DU JEU ---
@@ -253,6 +254,7 @@ window.closeSideChat = function () {
 
 // --- FONCTION UTILITAIRE POUR L'AFFICHAGE DES MESSAGES (AVEC AVATAR) ---
 function buildMsgHTML(role, content, personaId) {
+    content=plain(content);
     if (role === 'user') {
         return `<div class="msg user" style="align-self:flex-end; background:#333; color:#ddd;">${content}</div>`;
     } else {
@@ -315,19 +317,7 @@ async function callBot(sys, targetId, source = 'main', isIntro = false) {
     }
 
     try {
-        const chosenModel = ui.modelSelect ? ui.modelSelect.value : "gpt-4o";
-
-        const res = await fetch(`${API_BASE}/chat`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                messages: isIntro ? [] : CHAT_SESSIONS[targetId],
-                system: sys,
-                model: chosenModel
-            })
-        });
-        const data = await res.json();
-        const reply = data.reply;
-
+        const reply=await debate(API_BASE,sys,isIntro?[]:(CHAT_SESSIONS[targetId]||[]),ui.modelSelect?.value);
         if (container) {
             // On supprime le bloc de chargement
             const loaderEl = document.getElementById(loadId);
@@ -350,7 +340,11 @@ async function callBot(sys, targetId, source = 'main', isIntro = false) {
 
     } catch (e) {
         console.error(e);
-        if (document.getElementById(loadId)) document.getElementById(loadId).innerText = "Erreur IA";
+        showPrompt(document.getElementById(loadId),[
+           "Quel effet du parc sur les riverains faudrait-il mesurer avant le vote ?",
+           "Qui devrait bénéficier de l’électricité produite, et pourquoi ?",
+           "Que proposerais-tu aux personnes les plus touchées par le bruit ?"
+        ],CHAT_SESSIONS[targetId]?.length || 0);
     }
 }
 
@@ -378,6 +372,7 @@ async function playChunks(container, targetId, chunks) {
 
 function typeWriter(element, text, speed) {
     return new Promise(resolve => {
+        if(matchMedia("(prefers-reduced-motion: reduce)").matches){element.textContent=text;resolve();return;}
         let i = 0;
         element.classList.add('typing-cursor');
         // Fix selector for scroll target
@@ -385,7 +380,7 @@ function typeWriter(element, text, speed) {
 
         function type() {
             if (i < text.length) {
-                element.innerHTML += text.charAt(i);
+                element.append(text.charAt(i));
                 i++;
                 if (scrollTarget) scrollTarget.scrollTop = scrollTarget.scrollHeight;
                 setTimeout(type, speed);

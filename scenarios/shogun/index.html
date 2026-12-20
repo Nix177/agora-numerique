@@ -511,7 +511,7 @@
 html.reading #roster-bar,html.reading .home-btn{display:none}
 html.reading #game-container{min-height:70dvh}
 </style>
-</head>
+<style>#motion[hidden]{display:none!important}.system-controls{display:flex;flex-wrap:wrap;gap:6px}#motion{min-height:44px}</style></head>
 
 <body>
 
@@ -530,6 +530,7 @@ html.reading #game-container{min-height:70dvh}
     <div id="teacher-ui">
 
         <div class="system-controls">
+            <button hidden type="button" class="btn-fullscreen" id="motion">Pause vidéo</button>
             <button class="btn-fullscreen" onclick="expandDebate(this)">⛶ Plein Écran</button>
         </div>
 
@@ -587,7 +588,7 @@ html.reading #game-container{min-height:70dvh}
 
 
 
-    <script type="module" src="js/engine.js"></script>
+    <script type="module" src="js/engine.js?v=dialog2"></script>
 <script>
 const expandButton=document.querySelector('[onclick="expandDebate(this)"]');
 const originalLabel=expandButton.textContent;

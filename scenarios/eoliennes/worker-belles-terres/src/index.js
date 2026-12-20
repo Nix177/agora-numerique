@@ -27,7 +27,7 @@ export default {
 
       // ---- Chat ----
       if (url.pathname === "/api/chat" && req.method === "POST") {
-        const { messages = [], system = "", model = "gpt-4o-mini", temperature = 0.7 } = await req.json();
+        const { messages = [], system = "", model = "gpt-6-luna", temperature = 0.7 } = await req.json();
 
         // Branche Gemini si le modèle commence par "gemini-"
         if (model && model.startsWith("gemini-")) {
@@ -57,7 +57,7 @@ export default {
 
           if (!r.ok) {
             const t = await r.text().catch(() => "");
-            return json({ error: "gemini_error", detail: t }, r.status);
+            return json({ error: "gemini_error" }, r.status);
           }
 
           const data = await r.json();
@@ -71,7 +71,7 @@ export default {
         // --- OpenAI (par défaut)
         const body = {
           model,
-          temperature,
+          ...(model === "gpt-6-luna" ? {reasoning_effort:"none",max_completion_tokens:700} : {temperature}),
           messages: [
             ...(system ? [{ role: "system", content: system }] : []),
             ...messages
@@ -89,7 +89,7 @@ export default {
 
         if (!r.ok) {
           const t = await r.text().catch(() => "");
-          return json({ error: "openai_error", detail: t }, r.status);
+          return json({ error: "openai_error" }, r.status);
         }
 
         const j = await r.json();

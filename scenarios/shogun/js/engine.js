@@ -1,3 +1,4 @@
+import {debate,plain,showPrompt} from "../../debate.js";
 import { API_BASE } from "../assets/config.js";
 
 // --- ÉTAT DU JEU ---
@@ -161,29 +162,32 @@ function loadScene(sceneId) {
 // 3. AFFICHAGE
 function updateScreen(scene) {
     console.log("Updating Screen for:", scene.id);
-    const videoContainer = document.getElementById('video-bg-container');
-
-    if (scene.video) {
-        if (!videoContainer) {
-            console.log("Creating video container for:", scene.video);
-            document.body.insertAdjacentHTML('afterbegin', `
-                <div id="video-bg-container" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1; overflow:hidden; background:black;">
-                    <video autoplay loop muted playsinline style="width:100%; height:100%; object-fit:cover; opacity:0.6;">
-                        <source src="${scene.video}" type="video/mp4">
-                    </video>
-                </div>
-            `);
-        } else {
-            const v = videoContainer.querySelector('video source');
-            if (!v.src.includes(scene.video)) {
-                v.src = scene.video;
-                videoContainer.querySelector('video').load();
-            }
-        }
-        document.body.style.backgroundImage = 'none';
-    } else {
-        if (videoContainer) videoContainer.remove();
-        if (scene.background) document.body.style.backgroundImage = `url('${scene.background}')`;
+    document.getElementById("video-bg-container")?.remove();
+    const toggle=document.getElementById("motion");
+    toggle.hidden=!scene.video;
+    toggle.onclick=null;
+    document.body.style.backgroundImage=scene.background?"url('"+scene.background+"')":"none";
+    if(scene.video){
+      const v=document.createElement('video');
+      v.id="video-bg-container";
+      v.muted=true;v.loop=true;v.playsInline=true;v.preload="none";
+      v.setAttribute("aria-hidden","true");
+      v.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.65;z-index:-1";
+      if(scene.background) v.poster=scene.background;
+      document.body.prepend(v);
+      let enabled=!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+      function update(){
+        if(!v.isConnected)return;
+        toggle.textContent=enabled?"Pause vidéo":"Lire la vidéo";
+        toggle.setAttribute("aria-pressed",String(enabled));
+        if(!enabled || document.hidden) { v.pause();return; }
+        if(!v.hasAttribute("src")) v.src=scene.video;
+        v.play().catch(()=>{if(v.isConnected && !document.hidden){enabled=false;update();}});
+      }
+      v.onerror=()=>{if(v.isConnected){toggle.hidden=true;v.remove();}};
+      toggle.onclick=()=>{enabled=!enabled;update();};
+      document.onvisibilitychange=update;
+      update();
     }
 
     let html = '';
@@ -327,6 +331,7 @@ window.closeSideChat = function () {
 
 // --- FONCTION D'AFFICHAGE UNIFIÉE ---
 function buildMsgHTML(role, text, personaId) {
+    text=plain(text);
     const isUser = role === 'user';
     let avatarImg = '';
 
@@ -405,19 +410,7 @@ async function callBot(systemPrompt, targetId, isIntro = false) {
     try {
         const history = CHAT_SESSIONS[targetId] || [];
         console.log("Fetching chat...");
-        const res = await fetch(`${API_BASE}/chat`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                messages: isIntro ? [] : history,
-                system: systemPrompt,
-                model: "gpt-4o-mini"
-            })
-        });
-        const data = await res.json();
-        const reply = data.reply;
-        console.log("Reply received:", reply);
-
+        const reply=await debate(API_BASE,systemPrompt,isIntro?[]:history);
         // Suppression du loader
         if (container) {
             const loader = document.getElementById(loadingId);
@@ -435,7 +428,11 @@ async function callBot(systemPrompt, targetId, isIntro = false) {
 
     } catch (e) {
         console.error("Bot Error:", e);
-        if (document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+        showPrompt(document.getElementById(loadingId),[
+          "Que risque la population si le conseil choisit la guerre ?",
+          "Comment gagner du temps sans faire une promesse impossible à tenir ?",
+          "Qui pourrait s’opposer au shogun sans mettre sa famille en danger ?"
+        ],CHAT_SESSIONS[targetId]?.length || 0);
     }
 }
 
@@ -463,12 +460,13 @@ async function playChunks(container, targetId, chunks) {
 
 function typeWriter(element, text, speed) {
     return new Promise(resolve => {
+        if(matchMedia("(prefers-reduced-motion: reduce)").matches){element.textContent=text;resolve();return;}
         let i = 0;
         element.classList.add('typing-cursor');
 
         function type() {
             if (i < text.length) {
-                element.innerHTML += text.charAt(i);
+                element.append(text.charAt(i));
                 i++;
                 // Auto scroll
                 const scroller = element.closest('.chat-messages') || element.closest('#modal-chat-scroll');
