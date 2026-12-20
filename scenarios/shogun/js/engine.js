@@ -75,15 +75,18 @@ function mapPersonas(list) {
 
 // --- SÉLECTION DU MODE ---
 function showModeSelection() {
+    document.body.style.backgroundImage = "linear-gradient(#0b172342,#050b1599),url('assets/bg_trone.webp')";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
     ui.screen.innerHTML = `
-        <div class="slide-content" style="background:rgba(0,0,0,0.9);">
+        <div class="slide-content" style="background:#0b162aea;border:1px solid #ffdb9e77;border-radius:16px;box-shadow:0 24px 50px #090d1799;">
             <h1>L'Aube du Shogun</h1>
             <p>Configuration de la séance :</p>
             <div style="display:flex; gap:30px; justify-content:center; margin-top:40px;">
-                <button id="btn-mode-std" style="padding:20px 40px; font-size:1.2em; cursor:pointer; background:#28a745; color:white; border:none; border-radius:10px;">
+                <button id="btn-mode-std" style="padding:20px 40px; font-size:1.2em; cursor:pointer; background:#a2dfc5; color:#082c2b;font-weight:650; border:none; border-radius:10px;">
                     Mode Standard (Rapide)
                 </button>
-                <button id="btn-mode-ext" style="padding:20px 40px; font-size:1.2em; cursor:pointer; background:#ff8800; color:white; border:none; border-radius:10px;">
+                <button id="btn-mode-ext" style="padding:20px 40px; font-size:1.2em; cursor:pointer; background:#ffd491; color:#362513;font-weight:650; border:none; border-radius:10px;">
                     Mode Prolongements (Complet)
                 </button>
             </div>
@@ -122,8 +125,8 @@ function loadScene(sceneId) {
             const evtScene = {
                 id: randomEvt.id,
                 type: "chat",
-                background: randomEvt.background || "assets/bg_conseil.png",
-                video: "assets/vid_evt_revolte.mp4",
+                background: randomEvt.background || "assets/bg_conseil.webp",
+                video: randomEvt.video || null,
                 persona: "oracle",
                 prompt: randomEvt.prompt,
                 teacherNote: "⚠️ ÉVÉNEMENT ! Demandez aux élèves de réagir.",
@@ -163,6 +166,7 @@ function loadScene(sceneId) {
 function updateScreen(scene) {
     console.log("Updating Screen for:", scene.id);
     document.getElementById("video-bg-container")?.remove();
+    document.onvisibilitychange=null;
     const toggle=document.getElementById("motion");
     toggle.hidden=!scene.video;
     toggle.onclick=null;

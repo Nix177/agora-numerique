@@ -75,8 +75,11 @@ function mapPersonas(list) {
 
 // 2. SÉLECTION DU MODE
 function showModeSelection() {
+    document.body.style.backgroundImage = "linear-gradient(#0b172342,#050b1599),url('assets/bg_menu.webp')";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
     ui.screen.innerHTML = `
-        <div class="slide-content" style="background:rgba(0,0,0,0.9);">
+        <div class="slide-content" style="background:#0b162aea;border:1px solid #ffdb9e77;border-radius:16px;box-shadow:0 24px 50px #090d1799;">
             <h1>${GAME_DATA.scenario.meta?.title || "Belles-Terres"}</h1>
             <p>Choisissez le mode de session :</p>
             <div style="display:flex; gap:30px; justify-content:center; margin-top:40px;">
@@ -107,8 +110,8 @@ function loadScene(sceneId) {
         if (events && events.length) {
             const evt = events.splice(Math.floor(Math.random() * events.length), 1)[0];
             const evtScene = {
-                id: evt.id, type: "chat", background: evt.background || "assets/bg_conseil.png",
-                video: "assets/vid_evt_revolte.mp4", persona: "oracle", prompt: evt.prompt,
+                id: evt.id, type: "chat", background: evt.background || "assets/bg_conseil.webp",
+                video: evt.video || null, persona: "oracle", prompt: evt.prompt,
                 content: { title: "⚠️ " + evt.title, text: evt.text },
                 next: sceneId
             };
@@ -233,7 +236,7 @@ function renderRoster() {
 window.openSideChat = function (pid) {
     CURRENT_CHAT_TARGET = pid;
     const p = GAME_DATA.personas[pid];
-    const avatarUrl = p.avatar || 'assets/avatars/default.png';
+    const avatarUrl = p.avatar || 'assets/avatars/Gaspard_profile.webp';
 
     if (ui.modalTitle) {
         ui.modalTitle.innerHTML = `
@@ -262,7 +265,7 @@ function buildMsgHTML(role, content, personaId) {
     } else {
         // C'est le bot : on affiche l'avatar à gauche + la bulle
         const p = GAME_DATA.personas[personaId] || {};
-        const avatarUrl = p.avatar || 'assets/avatars/default.png';
+        const avatarUrl = p.avatar || 'assets/avatars/Gaspard_profile.webp';
 
         return `
         <div style="display:flex; align-items:flex-start; gap:10px; max-width:85%;">

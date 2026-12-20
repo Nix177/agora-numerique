@@ -7,7 +7,7 @@
     "intro_decouverte": {
       "id": "intro_decouverte",
       "type": "intro",
-      "background": "assets/bg_menu.png",
+      "background": "assets/bg_menu.webp",
       "content": {
         "title": "Une Découverte Bouleversante",
         "text": "Un gisement géant de Néodyme a été trouvé sous les Terres Sacrées. Ce métal est indispensable pour fabriquer des éoliennes et sortir des énergies fossiles. Mais creuser ici détruira un sanctuaire millénaire."
@@ -18,7 +18,7 @@
     "distribution_roles": {
       "id": "distribution_roles",
       "type": "chat",
-      "background": "assets/bg_conseil.png",
+      "background": "assets/bg_conseil.webp",
       "persona": "nae-cham",
       "content": { 
         "title": "L'Appel des Factions", 
@@ -32,7 +32,7 @@
     "preparation_conseil": {
       "id": "preparation_conseil",
       "type": "intro",
-      "background": "assets/bg_village.png",
+      "background": "assets/bg_village.webp",
       "content": { 
         "title": "Conseil de Guerre", 
         "text": "Rejoignez votre camp. Étudiez vos arguments. Vous avez 5 minutes pour préparer votre défense avant l'ouverture de la séance." 
@@ -44,7 +44,7 @@
     "crise_blocage": {
       "id": "crise_blocage",
       "type": "story",
-      "background": "assets/bg_mine_blocked.png",
+      "background": "assets/bg_mine_blocked.webp",
       "persona": "lia-ln",
       "content": { "title": "Alerte : Le Blocage", "text": "Coup de théâtre ! Avant même le début des discussions, le groupe 'Liberté & Nature' a bloqué l'accès au site minier avec des chaînes." },
       "prompt": "Tu es Lia. Crie ta détermination. Dis que vous ne bougerez pas tant que le projet n'est pas annulé.",
@@ -54,7 +54,7 @@
     "debat_urgence": {
       "id": "debat_urgence",
       "type": "chat",
-      "background": "assets/bg_mine_blocked.png",
+      "background": "assets/bg_mine_blocked.webp",
       "persona": "bragi-rt",
       "content": { "title": "Premier Affrontement", "text": "La tension est palpable. Faut-il envoyer la police ou négocier ?" },
       "prompt": "Tu es Bragi. Interpelle le groupe 'Liberté & Nature' (les élèves). Demande-leur de quel droit ils bloquent le travail des gens. Demande aux autres groupes s'ils trouvent ça normal.",
@@ -65,7 +65,7 @@
     "vote_urgence": {
       "id": "vote_urgence",
       "type": "vote",
-      "background": "assets/bg_conseil.png",
+      "background": "assets/bg_conseil.webp",
       "content": { "title": "Décision d'Urgence", "text": "Le Conseil doit trancher sur la méthode à suivre face au blocage." },
       "options": [
         { "label": "Force Publique (Police)", "target": "tension_force", "effect": { "social": -10, "richesse": 5 } },
@@ -76,7 +76,7 @@
     "tension_force": {
       "id": "tension_force",
       "type": "story",
-      "background": "assets/bg_mine_active.png",
+      "background": "assets/bg_mine_active.webp",
       "persona": "mika-cp",
       "content": { "title": "Passage en Force", "text": "Les barricades sont démantelées. Les militants sont évacués. Les travaux commencent sous haute tension." },
       "prompt": "Tu es Mika. Dis que c'est triste d'en arriver là, mais que l'avenir de la région ne peut pas être pris en otage par une minorité.",
@@ -86,7 +86,7 @@
     "tension_dialogue": {
       "id": "tension_dialogue",
       "type": "story",
-      "background": "assets/bg_foret.png",
+      "background": "assets/bg_foret.webp",
       "persona": "nae-cham",
       "content": { "title": "La Trêve", "text": "Les machines s'arrêtent. Le silence revient. Une table ronde exceptionnelle est organisée au cœur du village." },
       "prompt": "Tu es Naé. Remercie le conseil pour sa sagesse. Dis que le temps de la parole est venu.",
@@ -96,7 +96,7 @@
     "grand_conseil": {
       "id": "grand_conseil",
       "type": "chat",
-      "background": "assets/bg_conseil.png",
+      "background": "assets/bg_conseil.webp",
       "persona": "gaspard-lna",
       "content": { 
           "title": "Le Grand Conseil", 
@@ -110,7 +110,7 @@
     "vote_final": {
       "id": "vote_final",
       "type": "vote",
-      "background": "assets/bg_conseil.png",
+      "background": "assets/bg_conseil.webp",
       "content": { "title": "Le Vote Final", "text": "Incarnez votre rôle jusqu'au bout. Quel destin choisissez-vous ?" },
       "options": [
         { "label": "Transition Totale (Mine+Éolien)", "target": "fin_transition", "effect": { "richesse": 20, "nature": -20 } },
@@ -122,7 +122,7 @@
     "fin_transition": {
       "id": "fin_transition",
       "type": "intro",
-      "background": "assets/bg_mine_active.png",
+      "background": "assets/bg_mine_active.webp",
       "content": { 
         "title": "La Région Modèle... et Blessée", 
         "text": "Les Belles-Terres sont riches et modernes. Mais le sol sacré est éventré. Les Chamans pleurent leurs ancêtres disparus. Le progrès a un goût de cendre." 
@@ -131,7 +131,7 @@
     "fin_preservation": {
       "id": "fin_preservation",
       "type": "intro",
-      "background": "assets/bg_fin_nature.png",
+      "background": "assets/bg_fin_nature.webp",
       "content": { 
         "title": "La Pureté... et la Fumée", 
         "text": "Le sanctuaire est sauf. Mais regardez l'horizon : les barges de pétrole continuent d'arriver. Nous avons les mains propres, mais nous brûlons l'avenir ailleurs." 
@@ -140,7 +140,7 @@
     "fin_equilibre": {
       "id": "fin_equilibre",
       "type": "intro",
-      "background": "assets/bg_eolienne_future.png",
+      "background": "assets/bg_eolienne_future.webp",
       "content": { 
         "title": "La Voie Médiane", 
         "text": "Quelques éoliennes tournent en zone neutre. Pas de mine. L'argent manque un peu, mais la paix est préservée. C'est une victoire modeste et digne." 

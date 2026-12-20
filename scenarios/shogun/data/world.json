@@ -16,6 +16,7 @@
     },
     {
       "id": "evt_ronins",
+      "background": "assets/bg_village_pauvre.webp",
       "title": "La Menace des Ombres",
       "text": "Des samouraïs sans maître (Ronins) pillent les villages frontaliers.",
       "prompt": "Tu es un messager paniqué. Dis que des bandits attaquent. Faut-il envoyer l'armée ou négocier ?",
@@ -23,9 +24,10 @@
     },
     {
       "id": "evt_navire_noir",
+      "video": "assets/vid_evt_navires.mp4",
       "title": "Les Étrangers",
       "text": "Un immense navire noir aux voiles carrées a été aperçu au Sud.",
-      "background": "assets/bg_navire_noir.png",
+      "background": "assets/bg_navire_noir.webp",
       "prompt": "Tu es l'Esprit. Des étrangers arrivent avec des objets curieux et des armes à feu.",
       "effect": { "richesse": 5, "tradition": -5 }
     }
