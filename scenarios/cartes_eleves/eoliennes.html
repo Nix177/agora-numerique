@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Cartes Élèves - Belles-Terres</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@600;800&display=swap');
@@ -198,10 +199,24 @@
                 border: 1px solid #ccc;
             }
         }
+    @media screen {
+          .sheet-tools{width:100%;display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
+          .sheet-tools>*{background:#203142;color:white;font:600 16px/1.35 system-ui;padding:12px 16px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
+        }
+        @media screen and (max-width:520px) {
+          body{margin:0;padding:12px;box-sizing:border-box;gap:14px}
+          .card{margin:0;width:100%;max-width:400px;box-sizing:border-box;min-height:530px;height:auto;overflow-wrap:anywhere}
+          .card-content{box-sizing:border-box;padding:14px;height:auto}
+          .card img{max-width:100%;object-fit:cover}
+          h1{font-size:1.5rem}
+          h2{font-size:1.2rem}
+        }
+        @media print{.sheet-tools{display:none}}
     </style>
 </head>
 
 <body>
+    <nav class="sheet-tools" aria-label="Fiches de jeu"><a href="../eoliennes/index.html">Ouvrir le débat</a><button onclick="window.print()" type="button">Imprimer les fiches</button></nav>
 
     <!-- CARTE CONTEXTE -->
     <div class="card theme-context">

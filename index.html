@@ -92,7 +92,8 @@ h1{font-size:clamp(2rem,7vw,3rem);overflow-wrap:anywhere}
 .tally fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0;margin:14px 0;gap:8px;min-width:0}
 .tally legend{font-weight:bold;color:#ffb157;margin-bottom:6px}
 .tally input,.tally button{font:inherit;font-size:16px;padding:9px;border:1px solid #777;border-radius:8px;box-sizing:border-box;width:100%;min-height:44px;margin-top:5px;background:#161616;color:#fff}
-.tally button{cursor:pointer}
+.tally button{cursor:pointer}.tally button:disabled{opacity:.52;cursor:default}
+      #minutes:not(:disabled){color:#111;background:#ffb157;font-weight:bold}#breakdown p{margin:.4rem 0}
 .tally output{display:block;background:#10332d;color:#94ffe2;line-height:1.5;padding:12px;border-radius:8px}
 .tally p{font-size:16px;line-height:1.48;margin:12px 0}
 </style></head>
@@ -100,7 +101,11 @@ h1{font-size:clamp(2rem,7vw,3rem);overflow-wrap:anywhere}
 
     <header>
         <h1>Plateforme Éthique</h1>
-        <p>Sélectionnez un scénario pour commencer la session.</p>
+        <p>Choisissez un scénario, distribuez les rôles puis comparez les votes de la classe.</p>
+        <nav aria-label="Fiches pour les élèves" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+          <a style="color:#ffe2b0;padding:12px" target="_blank" rel="noopener" href="scenarios/cartes_eleves/shogun.html">Fiches élèves · Japon</a>
+          <a style="color:#ffe2b0;padding:12px" target="_blank" rel="noopener" href="scenarios/cartes_eleves/eoliennes.html">Fiches élèves · Éoliennes</a>
+        </nav>
     </header>
 
     <div class="grid">
@@ -132,6 +137,7 @@ h1{font-size:clamp(2rem,7vw,3rem);overflow-wrap:anywhere}
             <div id="ballots"></div>
             <output id="result" aria-live="polite"></output>
             <p>Quel argument a fait hésiter votre groupe ?</p>
+            <div id="breakdown"></div><button type="button" id="minutes" disabled>Enregistrer le bilan (.txt)</button>
             <button id="clear-tally" type="button">Effacer les votes</button>
           </div>
         </section>
@@ -151,15 +157,30 @@ h1{font-size:clamp(2rem,7vw,3rem);overflow-wrap:anywhere}
       });
       const key='agora:class-vote:v1', motion=document.getElementById('motion');
       const inputs=[motion,...fields.flat()];
+      const summary=document.getElementById('breakdown'),download=document.getElementById('minutes');
       function compare(){
+        summary.replaceChildren();download.disabled=true;
         try{sessionStorage.setItem(key,JSON.stringify(inputs.map(input=>input.value)))}catch{}
         if(fields.flat().some(input=>!input.validity.valid)){result.textContent='Utilisez des nombres entiers de 0 à 999.';return}
         const [a,b]=fields.map(row=>row.reduce((n,input)=>n+Number(input.value),0));
         if(!a||!b){result.textContent='Participants · '+a+' avant, '+b+' après';return}
+        download.disabled=false;
+        ['Pour','Contre','Indécis'].forEach((name,index)=>{
+          const row=document.createElement('p');
+          const counts=fields.map(f=>Number(f[index].value));
+          const shares=counts.map((x,i)=>100*x/[a,b][i]);
+          const diff=Math.round(10*(shares[1]-shares[0]))/10;
+          row.textContent=name+' · '+counts[0]+' → '+counts[1]+' ('+(diff>0?'+':'')+diff.toLocaleString('fr-CH')+' points)';
+          summary.append(row);
+        });
         const rates=fields.map((row,i)=>Math.round(100*Number(row[0].value)/[a,b][i]));
         result.textContent='Pour · '+rates.join(' % → ')+' % ('+a+' puis '+b+' votes). '+(a!==b?'Les effectifs diffèrent. ':'')+'Ces totaux ne révèlent pas les changements individuels.';
       }
       try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved) inputs.forEach((el,i)=>el.value=saved[i]||'')}catch{}
+      download.onclick=()=>{
+        const data=['Agora numérique · Vote de classe',motion.value.trim() || 'Question libre','Avant → après',result.textContent,...Array.from(summary.children,x=>x.textContent)].join('\n');
+        const link=document.createElement('a');link.download='agora-bilan.txt';link.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),20000);
+      };
       inputs.forEach(el=>el.oninput=compare);
       document.getElementById('clear-tally').onclick=()=>{inputs.forEach(el=>el.value='');compare()};
       compare();
