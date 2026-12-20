@@ -76,7 +76,26 @@
         #img-shogun { background-image: url('scenarios/shogun/assets/bg_trone.png'); }
         #img-eolienne { background-image: url('scenarios/eoliennes/assets/bg_menu.png'); }
     </style>
-</head>
+<style>
+
+.grid{box-sizing:border-box;width:min(100%,1200px);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:clamp(14px,4vw,48px)}
+header{padding-inline:16px;margin-top:clamp(18px,5vw,50px)}
+h1{font-size:clamp(2rem,7vw,3rem);overflow-wrap:anywhere}
+.card:focus-visible{outline:3px solid #ffab4a;outline-offset:4px}
+@media(max-width:580px){.grid{gap:16px}.card-img{height:150px}.card-content{padding:15px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+<style>
+.grid{align-items:start}
+.tally{cursor:auto}
+.tally .card-content{padding:20px}
+.tally fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0;margin:14px 0;gap:8px;min-width:0}
+.tally legend{font-weight:bold;color:#ffb157;margin-bottom:6px}
+.tally input,.tally button{font:inherit;font-size:16px;padding:9px;border:1px solid #777;border-radius:8px;box-sizing:border-box;width:100%;min-height:44px;margin-top:5px;background:#161616;color:#fff}
+.tally button{cursor:pointer}
+.tally output{display:block;background:#10332d;color:#94ffe2;line-height:1.5;padding:12px;border-radius:8px}
+.tally p{font-size:16px;line-height:1.48;margin:12px 0}
+</style></head>
 <body>
 
     <header>
@@ -104,16 +123,46 @@
             </div>
         </a>
 
-        <div class="card" style="opacity: 0.5; cursor: default;">
-            <div class="card-img" style="background: #222; display:flex; align-items:center; justify-content:center; font-size:3em;">?</div>
-            <div class="card-content">
-                <span class="tag">Prochainement</span>
-                <h2>Scénario 3</h2>
-                <p>Scénario en cours de développement.</p>
-            </div>
-        </div>
-
+        <section class="card tally" aria-labelledby="vote-title">
+          <div class="card-content">
+            <span class="tag">Débat en classe</span>
+            <h2 id="vote-title">Le vote a-t-il évolué ?</h2>
+            <p>Posez la même question avant et après le débat. Notez les deux votes à main levée, sans noms.</p>
+            <label>Question<input id="motion" placeholder="Faut-il installer les éoliennes ?"></label>
+            <div id="ballots"></div>
+            <output id="result" aria-live="polite"></output>
+            <p>Quel argument a fait hésiter votre groupe ?</p>
+            <button id="clear-tally" type="button">Effacer les votes</button>
+          </div>
+        </section>
     </div>
-
+    <script>
+      const ballots=document.getElementById('ballots'), result=document.getElementById('result');
+      const fields=['Avant','Après'].map(phase=>{
+        const row=document.createElement('fieldset');
+        const legend=document.createElement('legend');
+        legend.textContent=phase;row.append(legend);ballots.append(row);
+        return ['Pour','Contre','Indécis'].map(name=>{
+          const label=document.createElement('label');
+          const input=document.createElement('input');
+          input.type='number';input.min=0;input.max=999;input.step=1;input.inputMode='numeric';input.placeholder='0';
+          label.textContent=name;label.append(input);row.append(label);return input;
+        });
+      });
+      const key='agora:class-vote:v1', motion=document.getElementById('motion');
+      const inputs=[motion,...fields.flat()];
+      function compare(){
+        try{sessionStorage.setItem(key,JSON.stringify(inputs.map(input=>input.value)))}catch{}
+        if(fields.flat().some(input=>!input.validity.valid)){result.textContent='Utilisez des nombres entiers de 0 à 999.';return}
+        const [a,b]=fields.map(row=>row.reduce((n,input)=>n+Number(input.value),0));
+        if(!a||!b){result.textContent='Participants · '+a+' avant, '+b+' après';return}
+        const rates=fields.map((row,i)=>Math.round(100*Number(row[0].value)/[a,b][i]));
+        result.textContent='Pour · '+rates.join(' % → ')+' % ('+a+' puis '+b+' votes). '+(a!==b?'Les effectifs diffèrent. ':'')+'Ces totaux ne révèlent pas les changements individuels.';
+      }
+      try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved) inputs.forEach((el,i)=>el.value=saved[i]||'')}catch{}
+      inputs.forEach(el=>el.oninput=compare);
+      document.getElementById('clear-tally').onclick=()=>{inputs.forEach(el=>el.value='');compare()};
+      compare();
+    </script>
 </body>
 </html>

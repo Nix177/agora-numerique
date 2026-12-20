@@ -487,6 +487,30 @@
             }
         }
     </style>
+<style>
+
+@media(max-width:900px),(max-height:540px){
+ body{height:100dvh;overflow:auto;box-sizing:border-box}
+ #game-container{min-height:240px;padding:8px;flex:1 0 auto;box-sizing:border-box;overflow:visible}
+ #roster-bar{position:relative;top:auto;right:auto;flex-flow:row nowrap;overflow-x:auto;flex-shrink:0;margin:0 62px 0 0;min-height:44px;padding:6px;max-width:calc(100vw - 64px);box-sizing:border-box}
+ .home-btn{top:6px;right:6px}
+ .slide-content div:has(>#btn-std),.slide-content div:has(>#btn-mode-std){flex-wrap:wrap;gap:10px!important;margin-top:18px!important}
+ .slide-content div:has(>#btn-std)>button,.slide-content div:has(>#btn-mode-std)>button{flex:1 1 235px;padding:12px!important;font-size:16px!important;min-height:46px;color:#111!important;font-weight:bold}
+ .roster-btn{flex-shrink:0}
+ .slide-content,.chat-box{width:100%;box-sizing:border-box;max-height:53dvh;padding:14px;overflow:auto;overflow-wrap:anywhere}
+ .slide-content :is(h1,h2){font-size:clamp(21px,5vw,30px)}
+ .slide-content p{font-size:17px}
+ #teacher-ui{height:auto;flex-shrink:0;gap:7px;flex-wrap:wrap;padding:9px 8px max(9px,env(safe-area-inset-bottom));box-sizing:border-box}
+ #teacher-input-zone,.scenario-controls-wrapper,#teacher-controls,.scenario-controls-wrapper>div{flex-wrap:wrap;min-width:0;max-width:100%;width:100%;gap:6px}
+ #teacher-note-area{white-space:normal;overflow-wrap:anywhere}
+ #teacher-ui button,#teacher-ui label.btn-send{min-height:44px;white-space:normal;max-width:100%;padding:8px;box-sizing:border-box}
+ #prof-chat-input,#modal-chat-input{min-width:0;flex:1 1 100px;margin:0;font-size:16px;box-sizing:border-box}
+ #side-chat-modal>div,#settings-popup{max-width:calc(100vw - 16px);box-sizing:border-box;max-height:92dvh;overflow:auto}
+ #settings-popup{left:8px;bottom:8px;z-index:1500}
+}
+html.reading #roster-bar,html.reading .home-btn{display:none}
+html.reading #game-container{min-height:70dvh}
+</style>
 </head>
 
 <body>
@@ -506,7 +530,7 @@
     <div id="teacher-ui">
 
         <div class="system-controls">
-            <button class="btn-fullscreen" onclick="toggleFullScreen()">⛶ Plein Écran</button>
+            <button class="btn-fullscreen" onclick="expandDebate(this)">⛶ Plein Écran</button>
         </div>
 
         <div id="teacher-input-zone">
@@ -564,6 +588,34 @@
 
 
     <script type="module" src="js/engine.js"></script>
+<script>
+const expandButton=document.querySelector('[onclick="expandDebate(this)"]');
+const originalLabel=expandButton.textContent;
+function updateScreenButton(){
+  const active=!!document.fullscreenElement || document.documentElement.classList.contains('reading');
+  expandButton.setAttribute('aria-pressed',String(active));
+  expandButton.setAttribute('aria-label',active?'Réduire':'Plein écran');
+  expandButton.title=expandButton.getAttribute('aria-label');
+  expandButton.textContent=active?(originalLabel.trim()==='⛶'?'✕':'Réduire'):originalLabel;
+}
+document.addEventListener('fullscreenchange',updateScreenButton);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && document.documentElement.classList.contains('reading')){
+    document.documentElement.classList.remove('reading');
+    updateScreenButton();
+  }
+});
+updateScreenButton();
+async function expandDebate(button) {
+  if(document.fullscreenElement) return document.exitFullscreen();
+  if(document.fullscreenEnabled && document.documentElement.requestFullscreen){
+    try { await document.documentElement.requestFullscreen(); return; } catch {}
+  }
+  document.documentElement.classList.toggle('reading');
+  updateScreenButton();
+  document.getElementById('game-container').scrollIntoView({block:'start'});
+}
+</script>
 </body>
 
 </html>
