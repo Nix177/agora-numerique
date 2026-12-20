@@ -507,7 +507,15 @@ html.reading #game-container{min-height:70dvh}
 
         <div class="setting-row" style="display:flex; align-items:center;">
             <input type="checkbox" id="tts-toggle">
-            <label for="tts-toggle" style="margin:0; cursor:pointer;">Activer Voix (TTS)</label>
+            <label for="tts-toggle" style="margin:0; cursor:pointer;">Lire les réponses à voix haute</label>
+        </div>
+        <div class="setting-row">
+            <label for="voice-provider">Voix</label>
+            <select id="voice-provider">
+                <option value="browser">Navigateur</option>
+                <option value="network">OpenAI · service externe</option>
+            </select>
+            <small id="voice-note" role="status"></small>
         </div>
 
         <div style="border-top:1px solid #444; margin-top:15px; padding-top:10px;">
@@ -551,7 +559,7 @@ html.reading #game-container{min-height:70dvh}
         <div id="teacher-controls"></div>
     </div>
 
-    <script type="module" src="./js/engine.js?v=dialog2"></script>
+    <script type="module" src="./js/engine.js?v=voice3"></script>
 <script>
 const expandButton=document.querySelector('[onclick="expandDebate(this)"]');
 const originalLabel=expandButton.textContent;

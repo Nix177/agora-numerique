@@ -91,6 +91,7 @@ function showModeSelection() {
 
 // 3. MOTEUR SCÈNE
 function loadScene(sceneId) {
+    stopReading();
     const scene = GAME_DATA.scenario.scenes[sceneId];
     if (!scene) return alert("Scène introuvable: " + sceneId);
 
@@ -248,6 +249,7 @@ window.openSideChat = function (pid) {
 }
 
 window.closeSideChat = function () {
+    stopReading();
     if (ui.modal) ui.modal.style.display = 'none';
     CURRENT_CHAT_TARGET = CURRENT_SCENE && CURRENT_SCENE.persona ? CURRENT_SCENE.persona : null;
 }
@@ -308,6 +310,7 @@ window.sendUserMessage = async function (text, source = 'main') {
 async function callBot(sys, targetId, source = 'main', isIntro = false) {
     const container = (source === 'modal') ? ui.modalScroll : document.getElementById('chat-scroll');
 
+    const sceneAtRequest=CURRENT_SCENE;
     let loadId = 'load-' + Date.now();
     if (container) {
         // Affiche le loader AVEC l'avatar
@@ -329,6 +332,7 @@ async function callBot(sys, targetId, source = 'main', isIntro = false) {
 
         // TTS (Note: Play full audio while text is typing? Or disable for now to avoid sync issues?)
         // For now, we play audio immediately. It might be faster than typing.
+        if(sceneAtRequest!==CURRENT_SCENE || targetId!==CURRENT_CHAT_TARGET) return;
         if (ui.ttsCheck && ui.ttsCheck.checked && reply) {
             playTTS(reply, GAME_DATA.personas[targetId]);
         }
@@ -414,22 +418,69 @@ function splitMessage(text) {
     return chunks;
 }
 
-async function playTTS(text, persona) {
-    try {
-        const voiceId = persona.openaiVoice || "alloy";
-        const cleanText = text.replace(/\*[^*]+\*/g, '').trim();
-        if (!cleanText) return;
-
-        const res = await fetch(`${API_BASE}/tts?voice=${voiceId}&model=gpt-4o-mini-tts&format=mp3`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: cleanText })
-        });
-        const blob = await res.blob();
-        const audio = new Audio(URL.createObjectURL(blob));
-        audio.play();
-    } catch (e) { console.warn("TTS Error", e); }
+let voiceRun=0, activeVoice=null, voiceUrl=null,voiceAbort=null;
+const voiceProvider=document.getElementById('voice-provider');
+const voiceNote=document.getElementById('voice-note');
+function stopReading(){
+    ++voiceRun;
+    voiceAbort?.abort();
+    voiceAbort=null;
+    window.speechSynthesis?.cancel();
+    activeVoice?.pause();
+    activeVoice=null;
+    if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+    voiceUrl=null;
+    voiceNote.textContent="";
 }
+ui.ttsCheck.addEventListener("change",stopReading);
+voiceProvider.onchange=stopReading;
+window.addEventListener("pagehide",stopReading);
 
+async function playTTS(text, persona={}) {
+    stopReading();
+    const run=voiceRun;
+    const cleanText=text.replace(/\*[^*]+\*/g,"").replaceAll("###",". ").trim();
+    if(!cleanText)return;
+    if(voiceProvider.value==="network"){
+        try{
+            voiceAbort=new AbortController();
+            const timeout=setTimeout(()=>{if(run===voiceRun)voiceAbort?.abort();},12000);
+            try{
+                const res=await fetch(API_BASE+"/tts?voice="+encodeURIComponent(persona.openaiVoice||"alloy")+"&format=mp3",{
+                    method:"POST",signal:voiceAbort.signal,headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({text:cleanText})
+                });
+                if(!res.ok)throw new Error("Voix indisponible");
+                const blob=await res.blob();
+                if(run!==voiceRun)return;
+                voiceUrl=URL.createObjectURL(blob);
+                activeVoice=new Audio(voiceUrl);
+                activeVoice.onended=()=>{if(run===voiceRun)stopReading();};
+                await activeVoice.play();
+                return;
+            } finally{clearTimeout(timeout);}
+        }catch{
+            if(run!==voiceRun)return;
+            if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+            voiceUrl=null;
+            voiceNote.textContent="Voix distante indisponible. Lecture par le navigateur.";
+        }
+    }
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+        voiceNote.textContent="Lecture vocale indisponible sur ce navigateur.";
+        return;
+    }
+    const speech=new SpeechSynthesisUtterance(cleanText);
+    const voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("fr"));
+    const local=voices.filter(v=>v.localService);
+    const available=local.length?local:voices;
+    const index=Object.values(GAME_DATA.personas||{}).indexOf(persona);
+    if(available.length)speech.voice=available[Math.max(0,index)%available.length];
+    speech.lang=speech.voice?.lang||"fr-FR";
+    speech.rate=0.98;
+    speech.onerror=()=>{if(run===voiceRun)voiceNote.textContent="Lecture interrompue. Le texte reste disponible.";};
+    speechSynthesis.speak(speech);
+}
 // --- SAUVEGARDE & RETOUR (Version Eoliennes) ---
 
 window.undoLastScene = function () {
